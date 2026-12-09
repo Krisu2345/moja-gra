@@ -1,21 +1,36 @@
-
 name: pygbag_build
-on: [workflow_dispatch]
 
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
 
 jobs:
   build-pygbag:
-    name: Build for Emscripten pygbag runtime
+    name: Build game with Pygbag and publish to GitHub Pages
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Checkout
-      run: |
-            python -m pip install pygbag
-            python -m pygbag --build $GITHUB_WORKSPACE/main.py
-    - name : "Upload to GitHub pages branch gh-pages"
-      uses: JamesIves/github-pages-deploy-action@4.1.7
-      with:
-        branch: gh-pages
-        folder: build/web
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pygbag
+        run: python -m pip install --upgrade pip pygbag
+
+      - name: Build game
+        run: python -m pygbag --build .
+
+      - name: Publish build/web to gh-pages
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: build/web
