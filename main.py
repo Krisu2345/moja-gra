@@ -351,7 +351,10 @@ async def main():
             screen.blit(overlay, (0, 0))
 
         pygame.display.flip()
+        await asyncio.sleep(0)  # oddaj sterowanie przeglądarce (Pygbag)
+
+    pygame.quit()
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
