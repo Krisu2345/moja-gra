@@ -1,36 +1,24 @@
 name: pygbag_build
-
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
-
+    branches: [main]
 permissions:
-  contents: write
-
+  contents: read
+  pages: write
+  id-token: write
 jobs:
-  build-pygbag:
-    name: Build game with Pygbag and publish to GitHub Pages
+  build-deploy:
     runs-on: ubuntu-latest
-
+    environment:
+      name: github-pages
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
-      - name: Install Pygbag
-        run: python -m pip install --upgrade pip pygbag
-
-      - name: Build game
-        run: python -m pygbag --build .
-
-      - name: Publish build/web to gh-pages
-        uses: JamesIves/github-pages-deploy-action@v4
+          python-version: "3.12"
+      - run: pip install pygbag
+      - run: pygbag --build .
+      - uses: actions/upload-pages-artifact@v3
         with:
-          branch: gh-pages
-          folder: build/web
+          path: build/web
+      - uses: actions/deploy-pages@v4
